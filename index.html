@@ -1,654 +1,120 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AutoClick 助手 - Edge 浏览器扩展</title>
-  <link rel="stylesheet" href="/styles/main.css" />
-  <style>
-    :root {
-      --bg: #0f172a;
-      --card: rgba(30, 41, 59, 0.7);
-      --border: rgba(148, 163, 184, 0.15);
-      --text: #e2e8f0;
-      --text-dim: #94a3b8;
-      --accent: #22c55e;
-      --accent-glow: rgba(34, 197, 94, 0.2);
-      --mono: 'JetBrains Mono', 'Menlo', 'Consolas', monospace;
-    }
-    /* 使用本机字体，避免安装页依赖外部字体服务 */
-
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-
-    body {
-      font-family: -apple-system, 'Microsoft YaHei', 'PingFang SC', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      line-height: 1.6;
-    }
-
-    .page-wrap {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 56px 32px 80px;
-    }
-    @media (min-width: 1200px) {
-      .page-wrap { max-width: 1080px; padding: 72px 48px 96px; }
-    }
-    @media (max-width: 640px) {
-      .page-wrap { padding: 36px 16px 60px; }
-    }
-
-    /* 头部 */
-    .hero {
-      text-align: center;
-      margin-bottom: 48px;
-    }
-    .hero-icon {
-      width: 64px; height: 64px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, #22c55e, #16a34a);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 20px;
-      box-shadow: 0 0 40px rgba(34,197,94,0.25);
-    }
-    .hero-icon svg { width: 32px; height: 32px; }
-    .hero h1 {
-      font-size: 32px;
-      font-weight: 700;
-      letter-spacing: -0.5px;
-      margin-bottom: 10px;
-    }
-    @media (min-width: 1200px) {
-      .hero h1 { font-size: 40px; }
-    }
-    .hero p {
-      color: var(--text-dim);
-      font-size: 16px;
-      max-width: 520px;
-      margin: 0 auto;
-    }
-    @media (min-width: 1200px) {
-      .hero p { font-size: 18px; max-width: 600px; }
-    }
-
-    /* 下载按钮 */
-    .dl-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 24px;
-      padding: 12px 32px;
-      background: var(--accent);
-      color: #fff;
-      font-size: 15px;
-      font-weight: 600;
-      border: none;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: transform 150ms, box-shadow 150ms;
-      text-decoration: none;
-    }
-    .dl-btn:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 24px rgba(34,197,94,0.35);
-    }
-    .dl-btn:active { transform: scale(0.98); }
-
-    /* 特性卡片 */
-    .features {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
-      margin-bottom: 48px;
-    }
-    @media (min-width: 768px) {
-      .features { grid-template-columns: repeat(4, 1fr); gap: 20px; }
-    }
-    .feat-card {
-      background: var(--card);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 24px 20px;
-      transition: border-color 200ms, box-shadow 200ms;
-    }
-    .feat-card:hover {
-      border-color: rgba(34,197,94,0.3);
-      box-shadow: 0 0 20px rgba(34,197,94,0.08);
-    }
-    .feat-card h3 {
-      font-size: 14px;
-      font-weight: 600;
-      margin-bottom: 8px;
-      color: var(--accent);
-    }
-    .feat-card p {
-      font-size: 13px;
-      color: var(--text-dim);
-      line-height: 1.5;
-    }
-
-    /* 安装步骤 */
-    .install-section {
-      margin-bottom: 48px;
-    }
-    .install-section h2 {
-      font-size: 20px;
-      font-weight: 700;
-      margin-bottom: 24px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    @media (min-width: 1200px) {
-      .install-section h2 { font-size: 24px; }
-    }
-    .install-section h2 .badge {
-      background: var(--accent-glow);
-      color: var(--accent);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 6px;
-    }
-
-    .steps {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-    @media (min-width: 1200px) {
-      .steps {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 20px;
-      }
-    }
-    .step {
-      display: flex;
-      gap: 16px;
-      align-items: flex-start;
-    }
-    .step-num {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: var(--accent-glow);
-      color: var(--accent);
-      font-size: 14px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      font-family: var(--mono);
-    }
-    .step-content h3 {
-      font-size: 14px;
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
-    .step-content p {
-      font-size: 13px;
-      color: var(--text-dim);
-      line-height: 1.6;
-    }
-    .step-content code {
-      background: rgba(34,197,94,0.1);
-      color: var(--accent);
-      padding: 1px 6px;
-      border-radius: 4px;
-      font-family: var(--mono);
-      font-size: 12px;
-    }
-
-    /* 截图/预览 */
-    .preview-section {
-      margin-bottom: 48px;
-    }
-    .preview-section h2 {
-      font-size: 20px;
-      font-weight: 700;
-      margin-bottom: 20px;
-    }
-    @media (min-width: 1200px) {
-      .preview-section h2 { font-size: 24px; }
-    }
-    .preview-box {
-      background: rgba(30,41,59,0.5);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 32px;
-      display: flex;
-      justify-content: center;
-      position: relative;
-      overflow: hidden;
-      min-height: 220px;
-    }
-    .preview-box::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: repeating-linear-gradient(
-        45deg,
-        transparent,
-        transparent 10px,
-        rgba(148,163,184,0.03) 10px,
-        rgba(148,163,184,0.03) 20px
-      );
-    }
-
-    /* 内嵌模拟面板 */
-    .mock-panel {
-      position: relative;
-      width: 264px;
-      background: rgba(15, 23, 42, 0.88);
-      backdrop-filter: blur(18px);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 12px;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.35);
-      font-size: 12px;
-      color: #e2e8f0;
-      overflow: hidden;
-    }
-    .mock-title-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 12px;
-      border-bottom: 1px solid rgba(148,163,184,0.1);
-    }
-    .mock-title-left {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .mock-title-icon {
-      width: 14px; height: 14px;
-      border-radius: 3px;
-      background: linear-gradient(135deg, #22c55e, #16a34a);
-    }
-    .mock-title-text { font-size: 13px; font-weight: 600; }
-    .mock-status-tag {
-      background: rgba(34,197,94,0.15);
-      color: #22c55e;
-      font-size: 10px;
-      padding: 1px 6px;
-      border-radius: 4px;
-      font-weight: 500;
-    }
-    .mock-title-right { display: flex; align-items: center; gap: 3px; }
-    .mock-btn-lang {
-      width: 24px; height: 20px; border-radius: 4px;
-      background: rgba(148,163,184,0.1);
-      color: #94a3b8; font-size: 10px; font-weight: 600;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .mock-btn-icon {
-      width: 24px; height: 20px;
-      display: flex; align-items: center; justify-content: center;
-      color: #64748b; font-size: 14px;
-    }
-    .mock-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
-    .mock-row { display: flex; align-items: center; justify-content: space-between; }
-    .mock-switch-label { font-size: 12px; color: #94a3b8; }
-    .mock-toggle {
-      width: 38px; height: 22px; border-radius: 11px;
-      background: #22c55e; position: relative; display: inline-block;
-      box-shadow: 0 0 8px rgba(34,197,94,0.3);
-    }
-    .mock-toggle::after {
-      content: '';
-      position: absolute; top: 3px; right: 3px;
-      width: 16px; height: 16px; border-radius: 50%;
-      background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.3);
-    }
-    .mock-interval-group {
-      display: flex; align-items: center; gap: 2px;
-      background: rgba(30,41,59,0.9);
-      border: 1px solid rgba(148,163,184,0.2);
-      border-radius: 6px;
-      padding: 2px 6px;
-    }
-    .mock-interval-input {
-      width: 18px; height: 20px;
-      background: transparent;
-      color: #e2e8f0;
-      font-family: var(--mono);
-      font-size: 12px;
-      text-align: center;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .mock-interval-unit { font-size: 9px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
-    .mock-random-row { display: flex; align-items: center; gap: 6px; }
-    .mock-random-label { font-size: 11px; color: #64748b; }
-    .mock-random-toggle {
-      width: 32px; height: 18px; border-radius: 9px;
-      background: #22c55e; position: relative; display: inline-block;
-    }
-    .mock-random-toggle::after {
-      content: '';
-      position: absolute; top: 2px; right: 2px;
-      width: 14px; height: 14px; border-radius: 50%;
-      background: #fff;
-    }
-    .mock-random-range {
-      display: flex; align-items: center; gap: 2px;
-      background: rgba(30,41,59,0.7);
-      border-radius: 4px;
-      padding: 1px 5px;
-      font-family: var(--mono);
-      font-size: 10px;
-      color: #94a3b8;
-    }
-    .mock-divider {
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(148,163,184,0.2), transparent);
-    }
-    .mock-scheme-row { display: flex; align-items: center; gap: 6px; }
-    .mock-scheme-select {
-      flex: 1; height: 26px;
-      background: rgba(30,41,59,0.8);
-      border: 1px solid rgba(148,163,184,0.2);
-      border-radius: 6px;
-      color: #e2e8f0;
-      font-size: 11px;
-      padding: 0 8px;
-      display: flex; align-items: center;
-    }
-    .mock-btn-del {
-      width: 22px; height: 22px; border-radius: 4px;
-      background: rgba(239,68,68,0.1);
-      color: #ef4444; font-size: 12px;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .mock-btn-pick {
-      width: 100%; height: 28px;
-      background: rgba(34,197,94,0.12);
-      border: 1px solid rgba(34,197,94,0.25);
-      border-radius: 6px;
-      color: #22c55e;
-      font-size: 11px;
-      font-weight: 500;
-      display: flex; align-items: center; justify-content: center;
-      gap: 4px;
-    }
-    .mock-status-box {
-      background: rgba(30,41,59,0.5);
-      border-radius: 10px;
-      padding: 8px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-    .mock-status-row { display: flex; align-items: center; justify-content: space-between; }
-    .mock-status-label { font-size: 11px; color: #64748b; display: flex; align-items: center; gap: 5px; }
-    .mock-dot {
-      width: 6px; height: 6px; border-radius: 50%;
-      background: #22c55e;
-      box-shadow: 0 0 6px rgba(34,197,94,0.5);
-      display: inline-block;
-      animation: mock-pulse 2s ease-in-out infinite;
-    }
-    @keyframes mock-pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.4; }
-    }
-    .mock-val {
-      font-family: var(--mono);
-      font-size: 13px;
-      font-weight: 600;
-      color: #e2e8f0;
-    }
-    .mock-val.big { font-size: 16px; }
-
-    /* FAQ */
-    .faq-section h2 {
-      font-size: 20px;
-      font-weight: 700;
-      margin-bottom: 20px;
-    }
-    @media (min-width: 1200px) {
-      .faq-section h2 { font-size: 24px; }
-    }
-    .faq-item {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 18px 20px;
-      margin-bottom: 12px;
-    }
-    .faq-item h3 {
-      font-size: 15px;
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
-    .faq-item p {
-      font-size: 14px;
-      line-height: 1.7;
-      color: var(--text-dim);
-    }
-    @media (min-width: 1200px) {
-      .faq-item { padding: 22px 28px; }
-      .faq-item h3 { font-size: 16px; }
-      .faq-item p { font-size: 15px; }
-    }
-
-    /* 底部 */
-    .footer {
-      text-align: center;
-      padding-top: 48px;
-      font-size: 13px;
-      color: #475569;
-    }
-    @media (min-width: 1200px) {
-      .footer { font-size: 14px; padding-top: 56px; }
-    }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AutoClick 是一款按需启用的 Edge 自动点击扩展，支持框选目标、同源 iframe、随机间隔和刷新后续跑。">
+  <meta name="theme-color" content="#eef5ff">
+  <title>AutoClick｜Edge 自动点击扩展</title>
+  <link rel="stylesheet" href="./styles/main.css">
 </head>
 <body>
-  <div class="page-wrap">
-    <!-- 头部 -->
-    <div class="hero">
-      <div class="hero-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="9"/>
-          <circle cx="12" cy="12" r="3" fill="white" stroke="none"/>
-        </svg>
-      </div>
-      <h1>AutoClick 助手</h1>
-      <p>Edge 浏览器扩展 · 页面框选定位 · 方案保存管理 · 定时自动点击</p>
-      <button class="dl-btn" id="btn-download" onclick="downloadExtension()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
-          <polyline points="7 10 12 15 17 10"/>
-          <line x1="12" y1="15" x2="12" y2="3"/>
-        </svg>
-        下载扩展 ZIP 包
-      </button>
-    </div>
+  <a class="skip-link" href="#main">跳到主要内容</a>
 
-    <!-- 特性 -->
-    <div class="features">
-      <div class="feat-card">
-        <h3>页面框选定位</h3>
-        <p>点击「框选按钮」进入拾取模式，鼠标移动时实时高亮页面元素，点击即选定目标</p>
-      </div>
-      <div class="feat-card">
-        <h3>方案保存管理</h3>
-        <p>框选的元素可命名保存为方案，随时切换、一键删除，适配不同工作场景</p>
-      </div>
-      <div class="feat-card">
-        <h3>定时自动点击</h3>
-        <p>自定义间隔时长（时/分/秒），支持随机范围，自动点击目标按钮</p>
-      </div>
-      <div class="feat-card">
-        <h3>悬浮窗监控</h3>
-        <p>毛玻璃质感仪表盘，倒计时/点击次数/活跃时长一目了然，可拖拽固定</p>
-      </div>
-    </div>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="AutoClick 首页">
+      <img src="./extension/icons/icon48.png" width="32" height="32" alt="">
+      <span>AutoClick</span>
+    </a>
+    <nav class="header-nav" aria-label="主要导航">
+      <a href="#install">安装</a>
+      <a href="#faq">说明</a>
+      <a href="https://github.com/GTlilith/autoclick" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
 
-    <!-- 预览 -->
-    <div class="preview-section">
-      <h2>界面预览</h2>
-      <div class="preview-box">
-        <div class="mock-panel">
-          <div class="mock-title-bar">
-            <div class="mock-title-left">
-              <div class="mock-title-icon"></div>
-              <span class="mock-title-text">AutoClick</span>
-              <span class="mock-status-tag on">ON</span>
-            </div>
-            <div class="mock-actions">
-              <span class="mock-lang-btn">En</span>
-              <span class="mock-pin-btn">📌</span>
-              <span class="mock-close-btn">✕</span>
-            </div>
-          </div>
-          <div class="mock-body">
-            <div class="mock-ctrl">
-              <div class="mock-row">
-                <span class="mock-switch-label">Auto Click</span>
-                <span class="mock-toggle on"></span>
-              </div>
-              <div class="mock-interval-row">
-                <span class="mock-interval-input">0</span><span class="mock-unit">H</span>
-                <span class="mock-interval-input">3</span><span class="mock-unit">MIN</span>
-                <span class="mock-interval-input">0</span><span class="mock-unit">S</span>
-              </div>
-              <div class="mock-random-row">
-                <span class="mock-switch-label-sm">Random</span>
-                <span class="mock-toggle-sm on"></span>
-                <span class="mock-random-range">+/- 0H 1MIN 0S</span>
-              </div>
-            </div>
-            <div class="mock-divider"></div>
-            <div class="mock-scheme-row">
-              <span class="mock-scheme-select">▾ Scheme 1</span>
-              <span class="mock-scheme-del">✕</span>
-            </div>
-            <div class="mock-pick-btn">🎯 Pick</div>
-            <div class="mock-status-box">
-              <div class="mock-status-row">
-                <span class="mock-status-label"><span class="mock-dot on"></span> Next</span>
-                <span class="mock-val big">02:47</span>
-              </div>
-              <div class="mock-status-row">
-                <span class="mock-status-label">Clicks</span>
-                <span class="mock-val">5</span>
-              </div>
-              <div class="mock-status-row">
-                <span class="mock-status-label">Uptime</span>
-                <span class="mock-val">00:14:23</span>
-              </div>
-            </div>
-          </div>
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="status-dot"></span> Edge · Manifest V3 · v2.3.0</p>
+        <h1 id="hero-title">把重复点击，<br><span>交给浏览器。</span></h1>
+        <p class="hero-intro">在页面上框选目标，设置固定或随机间隔，然后让 AutoClick 按计划执行。仅在你点击工具栏图标后启用。</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="./autoclick-extension.zip" download>
+            <span aria-hidden="true">↓</span> 下载 ZIP 安装包
+          </a>
+          <a class="button button-secondary" href="https://github.com/GTlilith/autoclick" target="_blank" rel="noreferrer">查看源代码</a>
         </div>
+        <p class="download-note">下载后需要先解压，再通过 Edge“加载解压缩的扩展”。</p>
       </div>
-    </div>
 
-    <!-- 安装步骤 -->
-    <div class="install-section">
-      <h2>安装指南 <span class="badge">Edge</span></h2>
-      <div class="steps">
-        <div class="step">
-          <span class="step-num">1</span>
-          <div class="step-content">
-            <h3>下载扩展包</h3>
-            <p>点击上方「下载扩展 ZIP 包」按钮，将 ZIP 文件保存到本地</p>
-          </div>
+      <div class="route-demo" aria-label="AutoClick 工作流程示意">
+        <div class="route-head">
+          <span>AUTOCLICK / ROUTE</span>
+          <span class="route-live">READY</span>
         </div>
-        <div class="step">
-          <span class="step-num">2</span>
-          <div class="step-content">
-            <h3>解压 ZIP 文件</h3>
-            <p>将下载的 ZIP 文件解压到一个固定目录，例如 <code>D:\extensions\autoclick</code></p>
-          </div>
-        </div>
-        <div class="step">
-          <span class="step-num">3</span>
-          <div class="step-content">
-            <h3>打开扩展管理页</h3>
-            <p>在 Edge 地址栏输入 <code>edge://extensions</code> 并回车</p>
-          </div>
-        </div>
-        <div class="step">
-          <span class="step-num">4</span>
-          <div class="step-content">
-            <h3>开启开发者模式</h3>
-            <p>在扩展管理页左侧找到「开发人员模式」开关，将其打开</p>
-          </div>
-        </div>
-        <div class="step">
-          <span class="step-num">5</span>
-          <div class="step-content">
-            <h3>加载扩展</h3>
-            <p>点击「加载解压缩的扩展」按钮，选择刚才解压的文件夹（包含 <code>manifest.json</code> 的目录）</p>
-          </div>
-        </div>
-        <div class="step">
-          <span class="step-num">6</span>
-          <div class="step-content">
-            <h3>开始使用</h3>
-            <p>打开目标网页，右下角将出现 AutoClick 悬浮窗。点击「框选按钮」进入拾取模式，在页面上点击目标元素即可创建方案，开启开关即可开始自动点击任务</p>
-          </div>
-        </div>
+        <ol class="route-list">
+          <li>
+            <span class="route-num">01</span>
+            <div><strong>框选页面目标</strong><small>普通页面或同源 iframe</small></div>
+            <span class="route-state">已定位</span>
+          </li>
+          <li>
+            <span class="route-num">02</span>
+            <div><strong>设定点击间隔</strong><small>固定时间或随机范围</small></div>
+            <span class="route-state">03:00</span>
+          </li>
+          <li>
+            <span class="route-num">03</span>
+            <div><strong>保持任务运行</strong><small>整页刷新后自动续跑</small></div>
+            <span class="route-state active">运行中</span>
+          </li>
+        </ol>
+        <div class="route-footer"><span>下一次点击</span><strong>02:47</strong></div>
       </div>
-    </div>
+    </section>
 
-    <!-- FAQ -->
-    <div class="faq-section">
-      <h2>常见问题</h2>
-      <div class="faq-item">
-        <h3>如何设置要点击的按钮？</h3>
-        <p>在悬浮窗中点击「框选按钮」，进入元素拾取模式。鼠标在页面上移动时会实时高亮悬停的元素，点击你想自动操作的目标即可选中。选中后自动保存为方案并激活。</p>
-      </div>
-      <div class="faq-item">
-        <h3>方案是什么？</h3>
-        <p>方案是将你框选的目标元素保存为一个命名配置。你可以为不同场景创建多个方案（如「筛选」「查询」「提交」），随时切换使用，也可一键删除不需要的方案。</p>
-      </div>
-      <div class="faq-item">
-        <h3>定时任务运行中可以手动操作吗？</h3>
-        <p>可以。定时任务会按设定间隔持续执行自动点击，你也可以随时手动点击目标按钮，两者互不影响。</p>
-      </div>
-      <div class="faq-item">
-        <h3>随机时间是什么？</h3>
-        <p>开启随机时间后，每次点击的实际间隔会在「基础间隔 ± 随机范围」内随机浮动，避免固定频率触发被网站检测。例如基础间隔 3min、随机范围 ±1min，则实际间隔为 2~4 分钟之间的随机值。</p>
-      </div>
-      <div class="faq-item">
-        <h3>如何固定悬浮窗位置？</h3>
-        <p>点击标题栏右侧的 📌 按钮即可固定/解除固定位置。固定后无法拖拽，再次点击恢复可拖拽状态。</p>
-      </div>
-      <div class="faq-item">
-        <h3>框选时选错了怎么办？</h3>
-        <p>框选模式下按 ESC 键可取消退出；如果已经保存了错误的方案，在方案下拉框选中后点击删除按钮即可移除。</p>
-      </div>
-      <div class="faq-item">
-        <h3>页面刷新后方案还有效吗？</h3>
-        <p>方案数据保存在浏览器本地存储中，刷新后依然保留。自动点击时通过 CSS 路径定位目标元素，只要页面结构不变即可正常工作。</p>
-      </div>
-    </div>
+    <section class="feature-strip" aria-label="主要功能">
+      <article><span>01</span><h2>按需启用</h2><p>不自动注入所有网页，由你决定在哪个标签页运行。</p></article>
+      <article><span>02</span><h2>同源 iframe</h2><p>支持多层同源 iframe 框选、保存和重新定位。</p></article>
+      <article><span>03</span><h2>刷新续跑</h2><p>整页刷新后恢复方案、倒计时、次数和运行时间。</p></article>
+      <article><span>04</span><h2>本地保存</h2><p>配置保存在浏览器本地，不依赖服务器或云端 API。</p></article>
+    </section>
 
-    <div class="footer">
-      AutoClick 助手 v2.0.0 · 仅供学习与个人使用 · Powered by GTlilith
-    </div>
-  </div>
+    <section class="install-section" id="install" aria-labelledby="install-title">
+      <div class="section-heading">
+        <p class="eyebrow">INSTALLATION</p>
+        <h2 id="install-title">六步完成安装</h2>
+        <p>Edge 不会直接安装下载的 ZIP。请先解压，并保留该文件夹。</p>
+      </div>
 
-  <script>
-    function downloadExtension() {
-      const a = document.createElement('a');
-      a.href = './autoclick-extension.zip';
-      a.download = 'autoclick-extension.zip';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-    }
-  </script>
+      <ol class="install-steps">
+        <li><span class="step-number">1</span><div><h3>下载安装包</h3><p>点击页面上方的“下载 ZIP 安装包”。</p></div></li>
+        <li><span class="step-number">2</span><div><h3>解压到固定目录</h3><p>解压 ZIP，不要在安装后移动或删除该目录。</p></div></li>
+        <li><span class="step-number">3</span><div><h3>打开扩展管理</h3><p>在 Edge 地址栏输入 <code>edge://extensions</code>。</p></div></li>
+        <li><span class="step-number">4</span><div><h3>开启开发人员模式</h3><p>打开扩展管理页左侧的“开发人员模式”。</p></div></li>
+        <li><span class="step-number">5</span><div><h3>加载解压目录</h3><p>点击“加载解压缩的扩展”，选择内含 <code>manifest.json</code> 的文件夹。</p></div></li>
+        <li><span class="step-number">6</span><div><h3>在目标网页启用</h3><p>打开网页并点击工具栏中的 AutoClick 图标，面板出现后即可框选目标。</p></div></li>
+      </ol>
+
+      <aside class="install-check" aria-label="安装目录检查">
+        <div><span class="check-mark">✓</span><strong>选对目录了吗？</strong></div>
+        <p>所选文件夹的第一层应直接包含 <code>manifest.json</code>、<code>background.js</code> 和 <code>content.js</code>。</p>
+      </aside>
+    </section>
+
+    <section class="limits" id="faq" aria-labelledby="limits-title">
+      <div class="section-heading">
+        <p class="eyebrow">BEFORE YOU START</p>
+        <h2 id="limits-title">使用前须知</h2>
+      </div>
+      <div class="limit-grid">
+        <article><h3>为什么在 edge:// 页面无法使用？</h3><p><code>edge://settings</code>、<code>edge://extensions</code> 等浏览器保护页面禁止扩展注入，这是 Edge 的安全限制。</p></article>
+        <article><h3>iframe 里的按钮能点击吗？</h3><p>支持可访问的同源 iframe，包括多层嵌套；跨域 iframe 受浏览器同源策略限制，会被安全跳过。</p></article>
+        <article><h3>网页刷新后任务会停止吗？</h3><p>在当前标签页授权仍有效时，扩展会重新注入并按原定时间续跑；跳转到其他域名后需再次点击图标授权。</p></article>
+        <article><h3>数据会上传到服务器吗？</h3><p>不会。扩展不依赖后端，方案和运行状态使用 <code>chrome.storage.local</code> 保存在本机浏览器中。</p></article>
+      </div>
+    </section>
+
+    <section class="final-cta" aria-labelledby="cta-title">
+      <div><p class="eyebrow">READY TO RUN</p><h2 id="cta-title">从下一次重复点击开始省事。</h2></div>
+      <a class="button button-primary" href="./autoclick-extension.zip" download><span aria-hidden="true">↓</span> 下载 v2.3.0</a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>AutoClick v2.3.0 · 仅供合法、合规的自动化操作使用</p>
+    <div><a href="https://github.com/GTlilith/autoclick">源代码</a><a href="https://github.com/GTlilith/autoclick/issues">问题反馈</a></div>
+  </footer>
 </body>
 </html>
